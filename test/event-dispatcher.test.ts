@@ -69,7 +69,7 @@ test("并发重复事件只取得一个声明", async () => {
   }
 });
 
-test("同一会话连续结束只展示一次", async () => {
+test("同一会话的不同结束轮次分别展示", async () => {
   const { directory, preferencesStore } = await createRuntime();
   const launches: string[] = [];
 
@@ -86,8 +86,8 @@ test("同一会话连续结束只展示一次", async () => {
     });
 
     assert.deepEqual(first, { kind: "launched" });
-    assert.deepEqual(second, { kind: "duplicate-session-completion" });
-    assert.equal(launches.length, 1);
+    assert.deepEqual(second, { kind: "launched" });
+    assert.equal(launches.length, 2);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

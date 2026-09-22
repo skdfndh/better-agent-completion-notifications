@@ -62,7 +62,7 @@ DSH 首次安装会通过 `npx` 获取官方 CLI 与 bridge，因此需要网络
 %APPDATA%\CodexTaskReminder\
 ```
 
-其中 `preferences.json` 保存设置，`events.ndjson` 用于本地审计，`pending`、`dedupe` 与 `completed-sessions` 保存短期运行状态。这些文件可能包含任务标题或摘要，不应提交到仓库。
+其中 `preferences.json` 保存设置，`events.ndjson` 用于本地审计，`pending` 与 `dedupe` 保存短期运行状态。这些文件可能包含任务标题或摘要，不应提交到仓库。
 
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
@@ -81,7 +81,7 @@ npm run demo
 
 - 原生宿主目前不能通过公开接口直接跳转到某个 Agent 的指定任务；“打开任务”保留为宿主桥接扩展点。
 - DSH bridge 只运行同步命令 Hook；若 DSH 官方 bridge 的配置协议变化，需要同步更新安装器。
-- Codex 的 `Stop` 表示当前对话轮次结束，不能证明整个会话或项目已经完成；同一会话十分钟内只展示一次“本轮结束”提醒。
+- Codex 的 `Stop` 表示当前对话轮次结束，不能证明整个会话或项目已经完成；每个不同的对话轮次都会展示一次“本轮结束”提醒。
 - 当前原生弹窗仅支持 Windows。
 
 ## 许可证
