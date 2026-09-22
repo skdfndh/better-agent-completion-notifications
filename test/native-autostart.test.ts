@@ -13,6 +13,8 @@ const installScript = join(projectPath, "src", "native", "install-autostart.ps1"
 const supervisorScript = join(projectPath, "src", "native", "reminder-supervisor.ps1");
 const watchdogScript = join(projectPath, "src", "native", "reminder-watchdog.ps1");
 const reminderHostScript = join(projectPath, "src", "native", "reminder-host.ps1");
+const reminderPositionScript = join(projectPath, "src", "native", "reminder-position.ps1");
+const reminderPositionFixtureScript = join(projectPath, "test", "fixtures", "reminder-position.ps1");
 const hostLauncherScript = join(projectPath, "src", "native", "reminder-host-launcher.ps1");
 const desktopHostSupervisorScript = join(projectPath, "src", "native", "reminder-desktop-host-supervisor.ps1");
 const hiddenLauncherScript = join(projectPath, "src", "native", "reminder-hidden-launcher.vbs");
@@ -228,6 +230,18 @@ test("正式宿主启动器将指定的应用数据目录传给宿主", async ()
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
+});
+
+test("轻提醒在固定底部任务栏时贴近工作区，在自动隐藏时保留屏幕边距", async () => {
+  const { stdout } = await execFileAsync(
+    "powershell.exe",
+    ["-NoProfile", "-NonInteractive", "-File", reminderPositionFixtureScript, "-PositionScript", reminderPositionScript],
+    { windowsHide: true },
+  );
+  const positions = JSON.parse(stdout.trim());
+
+  assert.equal(positions.fixedTaskbarTop, 612);
+  assert.equal(positions.autoHiddenTaskbarTop, 644);
 });
 
 test("桌面会话监督器会启动原生提醒宿主", async () => {

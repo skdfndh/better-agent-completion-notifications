@@ -31,6 +31,7 @@ Add-Type -AssemblyName PresentationCore
 Add-Type -AssemblyName PresentationFramework
 Add-Type -AssemblyName WindowsBase
 Add-Type -AssemblyName System.Windows.Forms
+. (Join-Path $PSScriptRoot 'reminder-position.ps1')
 
 if (-not $WorkspacePath) {
   $WorkspacePath = $PSScriptRoot
@@ -432,8 +433,12 @@ function Show-ReminderWindow($eventData) {
     $window.Background = [System.Windows.Media.Brushes]::Transparent
 
     $area = [System.Windows.SystemParameters]::WorkArea
-    $window.Left = $area.Right - $window.Width - 16
-    $window.Top = $area.Bottom - $window.Height - 16
+    $hasFixedBottomTaskbar = $area.Bottom -lt [System.Windows.SystemParameters]::FullPrimaryScreenHeight
+    # 底部固定任务栏已占用工作区，卡片只保留透明外边距，避免视觉上额外上浮。
+    $bottomMargin = if ($hasFixedBottomTaskbar) { 0 } else { 16 }
+    $position = Get-LightReminderPosition -WindowWidth $window.Width -WindowHeight $window.Height -WorkAreaRight $area.Right -WorkAreaBottom $area.Bottom -BottomMargin $bottomMargin
+    $window.Left = $position.Left
+    $window.Top = $position.Top
 
     $outerGrid = New-Object System.Windows.Controls.Grid
     $outerGrid.Margin = New-Object System.Windows.Thickness(12)
