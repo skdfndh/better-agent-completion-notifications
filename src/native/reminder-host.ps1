@@ -128,13 +128,13 @@ function Get-StatusVisuals([string]$status) {
   switch ($status) {
     'completed' {
       return @{
-        label         = '任务完成'
+        label         = '本轮结束'
         icon          = '✓'
         toneColor     = '#10B981'
         pillBg        = '#2610B981'
         pillBorder    = '#5910B981'
         pillFg        = '#34D399'
-        badge         = 'COMPLETED'
+        badge         = 'TURN ENDED'
         isAutoDismiss = $true
       }
     }

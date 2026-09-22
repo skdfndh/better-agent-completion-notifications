@@ -69,6 +69,30 @@ test("并发重复事件只取得一个声明", async () => {
   }
 });
 
+test("同一会话连续结束只展示一次", async () => {
+  const { directory, preferencesStore } = await createRuntime();
+  const launches: string[] = [];
+
+  try {
+    const first = await dispatchTaskEvent(event, {
+      appDataPath: directory,
+      preferencesStore,
+      launch: async (eventPath) => launches.push(eventPath),
+    });
+    const second = await dispatchTaskEvent({ ...event, eventId: "event-2" }, {
+      appDataPath: directory,
+      preferencesStore,
+      launch: async (eventPath) => launches.push(eventPath),
+    });
+
+    assert.deepEqual(first, { kind: "launched" });
+    assert.deepEqual(second, { kind: "duplicate-session-completion" });
+    assert.equal(launches.length, 1);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
 test("禁用来源时不会启动一次性展示器", async () => {
   const { directory, preferencesStore } = await createRuntime();
   let launched = false;

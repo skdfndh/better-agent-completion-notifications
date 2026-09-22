@@ -38,7 +38,7 @@ function soundCueFor(status: TaskStatus): SoundCue {
 
 function fallbackSummary(status: TaskStatus): string {
   const summaries: Record<TaskStatus, string> = {
-    completed: "任务已完成。",
+    completed: "当前对话轮次已结束。",
     needs_input: "任务等待你的输入。",
     needs_authorization: "任务等待你的授权。",
     failed: "任务执行失败。",

@@ -17,7 +17,8 @@ export type NativeLauncher = (eventPath: string) => Promise<void>;
 export type DispatchResult =
   | { kind: "launched" }
   | { kind: "suppressed-source" }
-  | { kind: "duplicate" };
+  | { kind: "duplicate" }
+  | { kind: "duplicate-session-completion" };
 
 export interface DispatchOptions {
   appDataPath?: string;
@@ -89,6 +90,18 @@ export async function dispatchTaskEvent(rawEvent: TaskEvent, options: DispatchOp
   const claimPath = await claimEvent(join(runtimeDirectory, "dedupe"), event);
   if (!claimPath) return { kind: "duplicate" };
 
+  // Stop 代表单轮对话结束，同一会话连续的 Stop 不应连续打断用户。
+  const sessionClaimPath = event.status === "completed"
+    ? await claimEvent(join(runtimeDirectory, "completed-sessions"), {
+      ...event,
+      eventId: `${event.source}:${event.taskId}:completed-session`,
+    })
+    : undefined;
+  if (event.status === "completed" && !sessionClaimPath) {
+    await rm(claimPath, { force: true });
+    return { kind: "duplicate-session-completion" };
+  }
+
   const pendingDirectory = join(runtimeDirectory, "pending");
   const eventPath = join(pendingDirectory, `${eventHash(event)}-${randomUUID()}.json`);
   try {
@@ -100,6 +113,7 @@ export async function dispatchTaskEvent(rawEvent: TaskEvent, options: DispatchOp
     await Promise.all([
       rm(eventPath, { force: true }),
       rm(claimPath, { force: true }),
+      ...(sessionClaimPath ? [rm(sessionClaimPath, { force: true })] : []),
     ]);
     throw error;
   }

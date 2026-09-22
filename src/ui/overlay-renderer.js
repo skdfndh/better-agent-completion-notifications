@@ -25,7 +25,7 @@ export class OverlayRenderer {
     overlay.setAttribute("aria-labelledby", "reminder-overlay-title");
 
     const statusMap = {
-      completed: { label: "任务已完成", icon: "✓", badge: "COMPLETED" },
+      completed: { label: "本轮结束", icon: "✓", badge: "TURN ENDED" },
       needs_input: { label: "等待用户输入", icon: "💬", badge: "INPUT REQUIRED" },
       needs_authorization: { label: "Codex 等待授权", icon: "🔐", badge: "PERMISSION REQUIRED" },
       failed: { label: "任务执行失败", icon: "✕", badge: "EXECUTION FAILED" },

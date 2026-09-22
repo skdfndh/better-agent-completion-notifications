@@ -22,7 +22,7 @@ export class ToastRenderer {
     card.setAttribute("data-reminder-id", presentation.id);
 
     const statusMap = {
-      completed: { label: "任务完成", icon: "✓" },
+      completed: { label: "本轮结束", icon: "✓" },
       needs_input: { label: "等待输入", icon: "💬" },
       needs_authorization: { label: "等待授权", icon: "🔐" },
       failed: { label: "执行失败", icon: "✕" },

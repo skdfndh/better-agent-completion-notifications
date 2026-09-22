@@ -112,7 +112,9 @@ test("旧偏好文件默认启用工作台后台服务", async () => {
 test("官方 Stop、PermissionRequest 和 Interrupt 钩子映射为规范化事件", () => {
   const payload = { session_id: "session-1", turn_id: "turn-1" };
 
-  assert.equal(mapCodexHookEvent({ ...payload, hook_event_name: "Stop" })?.status, "completed");
+  const stopEvent = mapCodexHookEvent({ ...payload, hook_event_name: "Stop" });
+  assert.equal(stopEvent?.status, "completed");
+  assert.equal(stopEvent?.title, "Codex 本轮已结束");
   assert.equal(
     mapCodexHookEvent({ ...payload, hook_event_name: "PermissionRequest" })?.status,
     "needs_authorization",

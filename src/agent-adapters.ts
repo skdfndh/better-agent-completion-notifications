@@ -43,12 +43,12 @@ function mapStandardHook(source: Exclude<AgentSource, "dsh">, payload: Record<st
 
   const labels = source === "codex"
     ? {
-      Stop: ["completed", "Codex 任务轮次已结束", "Codex 已结束当前任务轮次。"],
+      Stop: ["completed", "Codex 本轮已结束", "Codex 已结束当前对话轮次，不代表整个会话或项目已经完成。"],
       PermissionRequest: ["needs_authorization", "Codex 等待授权", "Codex 正在等待你的授权。"],
       Interrupt: ["interrupted", "Codex 任务已中断", "Codex 当前任务轮次已被中断。"],
     }
     : {
-      Stop: ["completed", "Antigravity 任务轮次已结束", "Antigravity 已结束当前任务轮次。"],
+      Stop: ["completed", "Antigravity 本轮已结束", "Antigravity 已结束当前对话轮次，不代表整个会话或项目已经完成。"],
       PermissionRequest: ["needs_authorization", "Antigravity 等待授权", "Antigravity 正在等待你的授权。"],
       Interrupt: ["interrupted", "Antigravity 任务已中断", "Antigravity 当前任务轮次已被中断。"],
     };
@@ -72,12 +72,12 @@ function mapAntigravityStop(payload: Record<string, unknown>, occurredAt: string
       ? "failed"
       : "interrupted";
   const title = status === "completed"
-    ? "Antigravity 任务轮次已结束"
+    ? "Antigravity 本轮已结束"
     : status === "failed"
       ? "Antigravity 任务执行失败"
       : "Antigravity 任务已中断";
   const summary = status === "completed"
-    ? "Antigravity 已结束当前任务轮次。"
+    ? "Antigravity 已结束当前对话轮次。"
     : status === "failed"
       ? "Antigravity 当前任务轮次执行失败。"
       : "Antigravity 当前任务轮次已中断。";
@@ -94,8 +94,8 @@ function mapDshHook(payload: Record<string, unknown>, occurredAt: string): TaskE
       bridgeTurnId,
       "bridge:Stop",
       "completed",
-      "DSH 任务轮次已结束",
-      "DSH 已结束当前任务轮次。",
+      "DSH 本轮已结束",
+      "DSH 已结束当前对话轮次，不代表整个会话或项目已经完成。",
       occurredAt,
     );
   }
@@ -116,8 +116,8 @@ function mapDshHook(payload: Record<string, unknown>, occurredAt: string): TaskE
     };
     const status = reason ? statusByReason[reason] : undefined;
     if (!status) return undefined;
-    const title = status === "completed" ? "DSH 任务轮次已结束" : status === "failed" ? "DSH 任务执行失败" : "DSH 任务已中断";
-    const summary = status === "completed" ? "DSH 已结束当前任务轮次。" : status === "failed" ? "DSH 当前任务轮次执行失败。" : "DSH 当前任务轮次已中断。";
+    const title = status === "completed" ? "DSH 本轮已结束" : status === "failed" ? "DSH 任务执行失败" : "DSH 任务已中断";
+    const summary = status === "completed" ? "DSH 已结束当前对话轮次。" : status === "failed" ? "DSH 当前任务轮次执行失败。" : "DSH 当前任务轮次已中断。";
     return createEvent("dsh", sessionId, turnId, `${eventName}:${reason}`, status, title, summary, occurredAt);
   }
 

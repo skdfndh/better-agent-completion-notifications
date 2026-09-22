@@ -4,14 +4,14 @@
 ![Node.js](https://img.shields.io/badge/Node.js-22.6%2B-339933?logo=node.js&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 
-为使用 Codex、Antigravity 或 DSH 的 Windows 用户提供一次性、可配置的任务完成提醒：任务结束、失败或需要处理时，在你正在使用的屏幕右下角清晰提示，无需让浏览器工作台常驻后台。
+为使用 Codex、Antigravity 或 DSH 的 Windows 用户提供一次性、可配置的轮次结束提醒：当前对话轮次结束、失败或需要处理时，在你正在使用的屏幕右下角清晰提示，无需让浏览器工作台常驻后台。
 
 ## 你会得到什么
 
-- 三档提醒：遮挡式、右下角轻提醒与完全隐藏；完成提醒自动消失，失败和等待处理会保留到确认。
+- 三档提醒：遮挡式、右下角轻提醒与完全隐藏；轮次结束提醒自动消失，失败和等待处理会保留到确认。
 - 全屏媒体策略：视频、游戏或直播时可选正常提醒、仅声音或完全静默。
 - 多 Agent 来源：Codex 默认可用；Antigravity 和 DSH 可按需接入并独立开关。
-- 无常驻提醒进程：每条事件只启动一次原生窗口，关闭后立即退出。
+- 无常驻提醒进程：需要展示的事件只启动一次原生窗口，关闭后立即退出。
 - 本地优先：偏好、审计日志与待展示事件只保存在当前电脑；浏览器工作台仅用于设置、预览和诊断。
 
 ## 开始前
@@ -30,11 +30,11 @@ npm run hook:install
 npm run ui
 ```
 
-打开 `http://127.0.0.1:3300`，即可在工作台调整提醒样式、声音、全屏策略与来源开关。`hook:install` 完成后，下一次 Codex 任务结束会触发原生提醒；工作台无需保持打开。
+打开 `http://127.0.0.1:3300`，即可在工作台调整提醒样式、声音、全屏策略与来源开关。`hook:install` 完成后，下一次 Codex 对话轮次结束会触发原生提醒；工作台无需保持打开。
 
 ## 接入 Codex
 
-Codex 的 `Stop`、`PermissionRequest` 和 `Interrupt` Hook 会进入一次性分发器，分别对应完成、等待授权与中断。安装与卸载只维护本项目的 Hook 条目：
+Codex 的 `Stop`、`PermissionRequest` 和 `Interrupt` Hook 会进入一次性分发器，分别对应对话轮次结束、等待授权与中断。安装与卸载只维护本项目的 Hook 条目：
 
 ```powershell
 npm run hook:install
@@ -62,7 +62,7 @@ DSH 首次安装会通过 `npx` 获取官方 CLI 与 bridge，因此需要网络
 %APPDATA%\CodexTaskReminder\
 ```
 
-其中 `preferences.json` 保存设置，`events.ndjson` 用于本地审计，`pending` 与 `dedupe` 保存短期运行状态。这些文件可能包含任务标题或摘要，不应提交到仓库。
+其中 `preferences.json` 保存设置，`events.ndjson` 用于本地审计，`pending`、`dedupe` 与 `completed-sessions` 保存短期运行状态。这些文件可能包含任务标题或摘要，不应提交到仓库。
 
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
@@ -81,6 +81,7 @@ npm run demo
 
 - 原生宿主目前不能通过公开接口直接跳转到某个 Agent 的指定任务；“打开任务”保留为宿主桥接扩展点。
 - DSH bridge 只运行同步命令 Hook；若 DSH 官方 bridge 的配置协议变化，需要同步更新安装器。
+- Codex 的 `Stop` 表示当前对话轮次结束，不能证明整个会话或项目已经完成；同一会话十分钟内只展示一次“本轮结束”提醒。
 - 当前原生弹窗仅支持 Windows。
 
 ## 许可证
