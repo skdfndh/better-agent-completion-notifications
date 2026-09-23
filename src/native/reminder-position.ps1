@@ -2,13 +2,13 @@ function Get-LightReminderPosition {
   param(
     [double]$WindowWidth,
     [double]$WindowHeight,
-    [double]$WorkAreaRight,
-    [double]$WorkAreaBottom,
+    [double]$ScreenRight,
+    [double]$ScreenBottom,
     [double]$BottomMargin
   )
 
   return [PSCustomObject]@{
-    Left = $WorkAreaRight - $WindowWidth - 16
-    Top = $WorkAreaBottom - $WindowHeight - $BottomMargin
+    Left = $ScreenRight - $WindowWidth - 16
+    Top = $ScreenBottom - $WindowHeight - $BottomMargin
   }
 }
