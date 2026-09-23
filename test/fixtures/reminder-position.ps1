@@ -3,7 +3,7 @@ param(
 )
 
 . $PositionScript
-$fixedTaskbar = Get-LightReminderPosition -WindowWidth 424 -WindowHeight 204 -ScreenRight 1536 -ScreenBottom 864 -BottomMargin 16
+$fixedTaskbar = Get-LightReminderPosition -WindowWidth 424 -WindowHeight 204 -ScreenRight 1536 -ScreenBottom 816 -BottomMargin 0
 $autoHiddenTaskbar = Get-LightReminderPosition -WindowWidth 424 -WindowHeight 204 -ScreenRight 1536 -ScreenBottom 864 -BottomMargin 16
 [PSCustomObject]@{
   fixedTaskbarTop = $fixedTaskbar.Top

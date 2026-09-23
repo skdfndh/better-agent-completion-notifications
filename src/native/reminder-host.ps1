@@ -436,16 +436,19 @@ function Show-ReminderWindow($eventData) {
     $screen = [System.Windows.Forms.Screen]::PrimaryScreen
     $screenRight = $area.Right
     $screenBottom = $area.Bottom
+    $bottomMargin = 0
 
-    if ($screen -and ($area.Width -gt 0) -and ($area.Height -gt 0) -and ($screen.WorkingArea.Width -gt 0) -and ($screen.WorkingArea.Height -gt 0)) {
-      # WPF 和 Windows Forms 在 DPI 缩放下使用不同单位，以工作区比例换算真实屏幕边界。
-      $scaleX = $screen.WorkingArea.Width / $area.Width
-      $scaleY = $screen.WorkingArea.Height / $area.Height
-      $screenRight = $area.Right + (($screen.Bounds.Right - $screen.WorkingArea.Right) / $scaleX)
-      $screenBottom = $area.Bottom + (($screen.Bounds.Bottom - $screen.WorkingArea.Bottom) / $scaleY)
+    if ($screen -and ($area.Height -gt 0) -and ($screen.WorkingArea.Height -gt 0)) {
+      $hasFixedBottomTaskbar = ($screen.Bounds.Bottom - $screen.WorkingArea.Bottom) -gt 0
+      if (-not $hasFixedBottomTaskbar) {
+        # 自动隐藏任务栏不占工作区，按 DPI 比例还原到真实屏幕边缘。
+        $scaleY = $screen.WorkingArea.Height / $area.Height
+        $screenBottom = $area.Bottom + (($screen.Bounds.Bottom - $screen.WorkingArea.Bottom) / $scaleY)
+        $bottomMargin = 16
+      }
     }
 
-    $position = Get-LightReminderPosition -WindowWidth $window.Width -WindowHeight $window.Height -ScreenRight $screenRight -ScreenBottom $screenBottom -BottomMargin 16
+    $position = Get-LightReminderPosition -WindowWidth $window.Width -WindowHeight $window.Height -ScreenRight $screenRight -ScreenBottom $screenBottom -BottomMargin $bottomMargin
     $window.Left = $position.Left
     $window.Top = $position.Top
 
