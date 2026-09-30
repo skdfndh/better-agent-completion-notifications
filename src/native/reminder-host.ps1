@@ -438,17 +438,16 @@ function Show-ReminderWindow($eventData) {
     $screenBottom = $area.Bottom
     $bottomMargin = 0
 
-    if ($screen -and ($area.Height -gt 0) -and ($screen.WorkingArea.Height -gt 0)) {
+    if ($screen -and ($area.Width -gt 0) -and ($area.Height -gt 0) -and ($screen.WorkingArea.Width -gt 0) -and ($screen.WorkingArea.Height -gt 0)) {
+      $scaleX = $screen.WorkingArea.Width / $area.Width
+      $scaleY = $screen.WorkingArea.Height / $area.Height
+      $screenRight = $area.Right + (($screen.Bounds.Right - $screen.WorkingArea.Right) / $scaleX)
+      $screenBottom = $area.Bottom + (($screen.Bounds.Bottom - $screen.WorkingArea.Bottom) / $scaleY)
       $hasFixedBottomTaskbar = ($screen.Bounds.Bottom - $screen.WorkingArea.Bottom) -gt 0
-      if (-not $hasFixedBottomTaskbar) {
-        # 自动隐藏任务栏不占工作区，按 DPI 比例还原到真实屏幕边缘。
-        $scaleY = $screen.WorkingArea.Height / $area.Height
-        $screenBottom = $area.Bottom + (($screen.Bounds.Bottom - $screen.WorkingArea.Bottom) / $scaleY)
-        $bottomMargin = 16
-      }
+      if ($isFullScreen -or -not $hasFixedBottomTaskbar) { $bottomMargin = 16 }
     }
 
-    $position = Get-LightReminderPosition -WindowWidth $window.Width -WindowHeight $window.Height -ScreenRight $screenRight -ScreenBottom $screenBottom -BottomMargin $bottomMargin
+    $position = Get-LightReminderPosition -WindowWidth $window.Width -WindowHeight $window.Height -ScreenRight $screenRight -ScreenBottom $screenBottom -WorkAreaRight $area.Right -WorkAreaBottom $area.Bottom -IsFullScreen $isFullScreen -BottomMargin $bottomMargin
     $window.Left = $position.Left
     $window.Top = $position.Top
 

@@ -4,11 +4,17 @@ function Get-LightReminderPosition {
     [double]$WindowHeight,
     [double]$ScreenRight,
     [double]$ScreenBottom,
+    [double]$WorkAreaRight,
+    [double]$WorkAreaBottom,
+    [bool]$IsFullScreen,
     [double]$BottomMargin
   )
 
+  $rightEdge = if ($IsFullScreen) { $ScreenRight } else { $WorkAreaRight }
+  $bottomEdge = if ($IsFullScreen) { $ScreenBottom } else { $WorkAreaBottom }
+
   return [PSCustomObject]@{
-    Left = $ScreenRight - $WindowWidth - 16
-    Top = $ScreenBottom - $WindowHeight - $BottomMargin
+    Left = $rightEdge - $WindowWidth - 16
+    Top = $bottomEdge - $WindowHeight - $BottomMargin
   }
 }

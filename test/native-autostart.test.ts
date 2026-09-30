@@ -232,7 +232,7 @@ test("正式宿主启动器将指定的应用数据目录传给宿主", async ()
   }
 });
 
-test("轻提醒在固定任务栏时避让任务栏，在自动隐藏时贴近屏幕底部", async () => {
+test("轻提醒在固定任务栏时避让任务栏，自动隐藏或全屏时贴近屏幕底部", async () => {
   const { stdout } = await execFileAsync(
     "powershell.exe",
     ["-NoProfile", "-NonInteractive", "-File", reminderPositionFixtureScript, "-PositionScript", reminderPositionScript],
@@ -242,6 +242,7 @@ test("轻提醒在固定任务栏时避让任务栏，在自动隐藏时贴近�
 
   assert.equal(positions.fixedTaskbarTop, 612);
   assert.equal(positions.autoHiddenTaskbarTop, 644);
+  assert.equal(positions.fullScreenTop, 644);
 });
 
 test("桌面会话监督器会启动原生提醒宿主", async () => {
