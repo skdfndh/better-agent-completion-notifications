@@ -1,4 +1,5 @@
 import { mapAgentHookEvent } from "./agent-adapters.ts";
+import { forgetCodexPrompt, rememberCodexPrompt, withCodexContext } from "./codex-context.ts";
 import { dispatchTaskEvent } from "./event-dispatcher.ts";
 import { AGENT_SOURCES, type AgentSource } from "./types.ts";
 
@@ -20,13 +21,34 @@ function resolveSource(argumentsAfterScript: string[]): AgentSource {
   return source as AgentSource;
 }
 
+function isEphemeralCodexHook(source: AgentSource, payload: unknown): boolean {
+  // 未保存会话记录的临时运行不应成为用户对话的完成或中断提醒。
+  return source === "codex"
+    && typeof payload === "object"
+    && payload !== null
+    && "transcript_path" in payload
+    && payload.transcript_path === null;
+}
+
 try {
   const rawInput = await readStandardInput();
   const payload = JSON.parse(rawInput) as unknown;
   const source = resolveSource(process.argv.slice(2));
-  const event = mapAgentHookEvent(source, payload);
-  if (event) {
-    await dispatchTaskEvent(event);
+  if (!isEphemeralCodexHook(source, payload)) {
+    if (source === "codex") {
+      try {
+        await rememberCodexPrompt(payload);
+      } catch {
+        // 提问摘录不可用时仍让原有提醒链路继续工作。
+      }
+    }
+    const event = mapAgentHookEvent(source, payload);
+    if (event) {
+      await dispatchTaskEvent(await withCodexContext(event, payload));
+      if (source === "codex" && (event.status === "completed" || event.status === "interrupted")) {
+        await forgetCodexPrompt(payload);
+      }
+    }
   }
 } catch (error) {
   console.error(error instanceof Error ? error.message : "任务提醒分发失败。");

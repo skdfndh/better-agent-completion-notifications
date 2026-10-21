@@ -30,7 +30,14 @@ public static class ReminderConsoleWindow {
 Add-Type -AssemblyName PresentationCore
 Add-Type -AssemblyName PresentationFramework
 Add-Type -AssemblyName WindowsBase
+Add-Type -AssemblyName System.Xaml
 Add-Type -AssemblyName System.Windows.Forms
+Add-Type -Path (Join-Path $PSScriptRoot 'reminder-window-activation.cs') -ReferencedAssemblies @(
+  [System.Windows.Window].Assembly.Location,
+  [System.Windows.Interop.HwndSource].Assembly.Location,
+  [System.Windows.Threading.Dispatcher].Assembly.Location,
+  [System.Xaml.XamlReader].Assembly.Location
+)
 . (Join-Path $PSScriptRoot 'reminder-position.ps1')
 
 if (-not $WorkspacePath) {
@@ -265,6 +272,9 @@ function Show-ReminderWindow($eventData) {
   $window.ShowInTaskbar = $false
   $window.WindowStyle = 'None'
   $window.AllowsTransparency = $true
+  if ($isFullScreen -and $preferences.mode -eq 'light') {
+    [CodexTaskReminder.ReminderWindowActivation]::KeepGameActive($window)
+  }
 
   $handleOpenTask = {
     param($source)

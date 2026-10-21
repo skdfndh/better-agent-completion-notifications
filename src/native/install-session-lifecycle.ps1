@@ -16,7 +16,7 @@ if (-not $WorkspacePath) {
 }
 
 if (-not $StartupPath) { $StartupPath = [Environment]::GetFolderPath('Startup') }
-& $UninstallScript -TaskName $TaskName -StartupPath $StartupPath
+& $UninstallScript -TaskName $TaskName -StartupPath $StartupPath -HooksPath $HooksPath
 
 $hookHandlerScript = Join-Path (Split-Path -Parent $PSScriptRoot) 'hook-handler.ts'
 $projectMarker = [Regex]::Escape($PSScriptRoot)
@@ -44,13 +44,17 @@ if ($hookDocument.hooks.SessionStart) {
   }
 }
 
-foreach ($eventName in @('Stop', 'PermissionRequest', 'Interrupt')) {
+foreach ($eventName in @('UserPromptSubmit', 'Stop', 'PermissionRequest', 'Interrupt')) {
   $existing = @()
   if ($hookDocument.hooks.$eventName) {
     $existing += @(Remove-ProjectGroups @($hookDocument.hooks.$eventName))
   }
   $command = "node --experimental-strip-types `"$hookHandlerScript`" --source codex"
-  $handler = [PSCustomObject]@{ type = 'command'; command = $command; commandWindows = $command; async = $true; timeout = 5; statusMessage = 'Dispatching Codex reminder' }
+  $handler = if ($eventName -eq 'UserPromptSubmit') {
+    [PSCustomObject]@{ type = 'command'; command = $command; commandWindows = $command; timeout = 5 }
+  } else {
+    [PSCustomObject]@{ type = 'command'; command = $command; commandWindows = $command; async = $true; timeout = 5; statusMessage = 'Dispatching Codex reminder' }
+  }
   $group = [PSCustomObject]@{ hooks = @($handler) }
   $existing += $group
   $hookDocument.hooks | Add-Member -Force -NotePropertyName $eventName -NotePropertyValue @($existing)

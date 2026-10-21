@@ -15,6 +15,8 @@ const watchdogScript = join(projectPath, "src", "native", "reminder-watchdog.ps1
 const reminderHostScript = join(projectPath, "src", "native", "reminder-host.ps1");
 const reminderPositionScript = join(projectPath, "src", "native", "reminder-position.ps1");
 const reminderPositionFixtureScript = join(projectPath, "test", "fixtures", "reminder-position.ps1");
+const reminderWindowActivationScript = join(projectPath, "src", "native", "reminder-window-activation.cs");
+const reminderWindowActivationFixtureScript = join(projectPath, "test", "fixtures", "reminder-window-activation.ps1");
 const hostLauncherScript = join(projectPath, "src", "native", "reminder-host-launcher.ps1");
 const desktopHostSupervisorScript = join(projectPath, "src", "native", "reminder-desktop-host-supervisor.ps1");
 const hiddenLauncherScript = join(projectPath, "src", "native", "reminder-hidden-launcher.vbs");
@@ -245,6 +247,17 @@ test("轻提醒在固定任务栏时避让任务栏，自动隐藏或全屏时�
   assert.equal(positions.fullScreenTop, 644);
 });
 
+test("全屏轻提醒点击时不激活窗口，普通窗口保持原行为", async () => {
+  const { stdout } = await execFileAsync("powershell.exe", [
+    "-NoProfile", "-NonInteractive", "-STA", "-File", reminderWindowActivationFixtureScript,
+    "-ActivationScript", reminderWindowActivationScript,
+  ], { windowsHide: true });
+  const result = JSON.parse(stdout);
+  assert.equal(result.normalResult, 1);
+  assert.equal(result.lightResult, 3);
+  assert.equal(result.showActivated, false);
+});
+
 test("桌面会话监督器会启动原生提醒宿主", async () => {
   const directory = await mkdtemp(join(tmpdir(), "codex-task-reminder-desktop-host-"));
   const workerScript = join(directory, "test-host.ps1");
@@ -344,6 +357,23 @@ test("会话模式安装器写入 Codex 事件钩子而非 SessionStart", async 
     const hooks = JSON.parse(await readFile(hooksPath, "utf8"));
     assert.equal(hooks.hooks.SessionStart, undefined);
     assert.match(hooks.hooks.Stop[0].hooks[0].commandWindows, /hook-handler\.ts.*--source codex/);
+    assert.match(hooks.hooks.UserPromptSubmit[0].hooks[0].commandWindows, /hook-handler\.ts.*--source codex/);
+    assert.equal(hooks.hooks.UserPromptSubmit[0].hooks[0].async, undefined);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("会话模式安装器将指定 Hook 路径传给卸载步骤", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "codex-task-reminder-hook-path-"));
+  const hooksPath = join(directory, "hooks.json");
+  const uninstallScript = join(directory, "capture-uninstall.ps1");
+  const markerPath = join(directory, "received-hooks-path.txt");
+  await writeFile(uninstallScript, "param([string]$HooksPath, [string]$TaskName, [string]$StartupPath)\n[System.IO.File]::WriteAllText((Join-Path $StartupPath 'received-hooks-path.txt'), $HooksPath)\n", "utf8");
+
+  try {
+    await runPowerShell(`& '${toPowerShellLiteral(sessionLifecycleInstallerScript)}' -HooksPath '${toPowerShellLiteral(hooksPath)}' -StartupPath '${toPowerShellLiteral(directory)}' -UninstallScript '${toPowerShellLiteral(uninstallScript)}'`);
+    assert.equal(await readFile(markerPath, "utf8"), hooksPath);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
@@ -376,6 +406,7 @@ test("Codex Hook 安装迁移仅替换项目条目", async () => {
     assert.match(projectCommands, /hook-handler\.ts.*--source codex/);
     assert.match(projectCommands, /PermissionRequest/);
     assert.match(projectCommands, /Interrupt/);
+    assert.match(projectCommands, /UserPromptSubmit/);
 
     await runPowerShell(`& '${escapedUninstallScript}' -HooksPath '${escapedHooksPath}' -StartupPath '${escapedDirectory}' -TaskName 'CodexTaskReminderWatchdog-Test-${randomUUID()}'`);
     const uninstalled = await readFile(hooksPath, "utf8");
@@ -384,6 +415,7 @@ test("Codex Hook 安装迁移仅替换项目条目", async () => {
     assert.ok(remainingCodexCommands.includes("node C:\\Other\\src\\hook-handler.ts --source codex"));
     assert.match(uninstalled, /user-owned-session-start/);
     assert.equal(JSON.parse(uninstalled).hooks.Stop.length, 2);
+    assert.equal(JSON.parse(uninstalled).hooks.UserPromptSubmit, undefined);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
