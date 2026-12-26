@@ -53,19 +53,24 @@ if (-not $SkipShortcuts) {
     Remove-Item -LiteralPath $watchdogShortcutPath -Force
   }
 
-  $desktopHostShortcutPath = Join-Path $StartupPath $desktopHostShortcutName
-  $desktopHostShortcut = $shell.CreateShortcut($desktopHostShortcutPath)
-  $desktopHostShortcut.TargetPath = 'wscript.exe'
-  $desktopHostShortcut.Arguments = $desktopHostArguments
-  $desktopHostShortcut.WorkingDirectory = Split-Path -Parent $desktopHostSupervisorScript
-  $desktopHostShortcut.Save()
+  function Write-ReminderShortcut([string]$Path, [string]$Target, [string]$Arguments, [string]$WorkingDirectory) {
+    # 部分系统的 WScript 无法直接保存中文文件名，先用临时英文名，再由 .NET 写入目标路径。
+    $temporary = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString('N') + '.lnk')
+    try {
+      $shortcut = $shell.CreateShortcut($temporary)
+      $shortcut.TargetPath = $Target
+      $shortcut.Arguments = $Arguments
+      $shortcut.WorkingDirectory = $WorkingDirectory
+      $shortcut.Save()
+      [IO.File]::Copy($temporary, $Path, $true)
+    } finally {
+      [IO.File]::Delete($temporary)
+    }
+  }
 
-  $shortcutPath = Join-Path $DesktopPath $workbenchShortcutName
-  $shortcut = $shell.CreateShortcut($shortcutPath)
-  $shortcut.TargetPath = 'powershell.exe'
-  $shortcut.Arguments = "-NoProfile -File `"$openWorkbenchScript`" -WorkspacePath `"$WorkspacePath`""
-  $shortcut.WorkingDirectory = Split-Path -Parent $openWorkbenchScript
-  $shortcut.Save()
+  Write-ReminderShortcut (Join-Path $StartupPath $desktopHostShortcutName) 'wscript.exe' $desktopHostArguments $PSScriptRoot
+  $openArguments = "-NoProfile -File `"$openWorkbenchScript`" -WorkspacePath `"$WorkspacePath`""
+  Write-ReminderShortcut (Join-Path $DesktopPath $workbenchShortcutName) 'powershell.exe' $openArguments $PSScriptRoot
 }
 
 if (-not $SkipStart) {
